@@ -394,3 +394,66 @@ background: rgb(17, 90, 40); /* dark green as requested */
     flex: 0 0 150px;
   }
 }
+/* ===== Modern nav buttons ===== */
+.grade-menu .nav-btn {
+  background: linear-gradient(135deg, #0b3d91, #1e88e5) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 14px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  padding: 12px 14px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  transition: all 0.25s ease;
+}
+
+/* AHT: gold to stand out */
+.grade-menu .nav-btn[style*="teal"] {
+  background: linear-gradient(135deg, #f9a825, #ffd54f) !important;
+  color: #1a1a1a !important;
+}
+.grade-menu .nav-btn[style*="teal"] .nav-link {
+  color: #1a1a1a;
+}
+
+/* Link text inside Home / AHT */
+.grade-menu .nav-btn .nav-link,
+.grade-menu .nav-btn .tab {
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  border: none;
+  transform: none;
+}
+
+/* Hover / tap */
+.grade-menu .nav-btn:hover,
+.grade-menu .nav-btn:focus {
+  background: #fff !important;
+  color: #0b3d91 !important;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+}
+.grade-menu .nav-btn:hover .nav-link {
+  color: #0b3d91;
+}
+
+/* 📱 Phone: a bit wider for bigger text */
+@media (max-width: 991.98px) {
+  .grade-menu {
+    width: 210px;
+  }
+}
+
+/* 💻 Computer: still one row */
+@media (min-width: 992px) {
+  .grade-menu {
+    width: 165px;
+    flex: 0 0 165px;
+  }
+  .grade-menu .nav-btn {
+    font-size: 0.95rem;
+    padding: 10px 8px;
+  }
+}
