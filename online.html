@@ -19,7 +19,7 @@ window.__LOGO__="data:image/webp;base64,UklGRjwsAABXRUJQVlA4WAoAAAAQAAAAnwAAnwAA
 <style>
 :root{
   --navy:#0f2a4a; --navy2:#17406e; --green:#1f7a4d; --green2:#2c9a63; --gold:#e0a526;
-  --ink:#12263f; --muted:#5b6b7e; --line:#d5dfe9; --paper:#f4f8fb; --bad:#c0392b;
+  --overlay:.28; --ink:#12263f; --muted:#5b6b7e; --line:#d5dfe9; --paper:#f4f8fb; --bad:#c0392b;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -33,16 +33,16 @@ body{
 /* the photo loads in the background and fades in only when it is ready */
 body::before{
   content:""; position:fixed; inset:0; z-index:-1; opacity:0; transition:opacity .35s;
-  background:linear-gradient(rgba(15,42,74,.70),rgba(15,42,74,.70)),url("aw.webp") center/cover no-repeat;
+  background:linear-gradient(rgba(15,42,74,var(--overlay)),rgba(15,42,74,var(--overlay))),url("aw.webp") center/cover no-repeat;
 }
 html.bg-ready body::before{opacity:1}
 
 .wrap{width:100%; max-width:760px}
-.head{display:flex; align-items:center; gap:16px; color:#fff; margin:6px 4px 20px}
+.head{display:flex; align-items:center; gap:16px; color:#fff; margin:6px 4px 20px; text-shadow:0 2px 8px rgba(0,0,0,.65)}
 .logo{flex:none; width:84px; height:84px; border-radius:50%; background:#fff; padding:0; border:3px solid var(--gold); display:grid; place-items:center; overflow:hidden}
 .logo img{width:100%; height:100%; object-fit:contain; border-radius:50%}
 .head h1{margin:0; font-size:clamp(20px,4.6vw,30px); line-height:1.15; font-weight:800; letter-spacing:.2px}
-.head p{margin:4px 0 0; font-size:clamp(14px,3.4vw,17px); color:#cfe3f5; font-weight:600}
+.head p{margin:4px 0 0; font-size:clamp(14px,3.4vw,17px); color:#fff; font-weight:600}
 
 .card{background:#fff; border-radius:18px; padding:26px 22px; box-shadow:0 18px 40px rgba(0,0,0,.28)}
 .card h2{margin:0 0 4px; font-size:21px; color:var(--navy)}
@@ -91,7 +91,7 @@ input:focus,select:focus{border-color:var(--green2); box-shadow:0 0 0 3px rgba(4
 .exam a:hover{background:var(--green2)}
 .empty{padding:22px; text-align:center; color:var(--muted); background:var(--paper); border-radius:12px; border:1px dashed var(--line)}
 
-footer{margin-top:18px; text-align:center; color:#b9cde0; font-size:12px}
+footer{margin-top:18px; text-align:center; color:#fff; font-size:12px; text-shadow:0 1px 6px rgba(0,0,0,.75)}
 @media (max-width:480px){ .logo{width:64px;height:64px} .card{padding:22px 16px} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -154,7 +154,6 @@ footer{margin-top:18px; text-align:center; color:#b9cde0; font-size:12px}
 </div>
 
 <script>
-// ▼▼ Paste your Apps Script Web App (/exec) URL here ▼▼
 const API_URL = 'https://script.google.com/macros/s/AKfycbx1_t0CleRMue27wg5ITfmPqOI1uefR2B7hgGKhVW2Cp2hUO3B2dGPcTaXCpw_5byPIJA/exec';
 // School name shown in the header (change it for another school)
 const SCHOOL_NAME = 'Awolia No.1 Secondary School';
@@ -194,12 +193,14 @@ const msg = (id, text, kind) => { const e = $(id); e.textContent = text || ''; e
 function busy(btn, on, label) { btn.disabled = on; btn.innerHTML = on ? '<span class="spin"></span>Please wait…' : label; }
 
 /* ---- sections: show the saved list instantly, refresh in the background ---- */
-let SECT = [];   // [{value:'1|G3', text:'Grade 11 - G3', create:true}]
+let SECT = [];   // [{value:'1|G3', text:'G3', create:true}]
 function updateCreateLink() {
   const s = SECT.find(x => x.value === $('section').value);
   $('toCreate').classList.toggle('hide', !(s && s.create));   // only sheets that allow it
 }
+const cleanName = t => String(t || '').replace(/^\s*Grade[\s-]*1[12]\s*[-–:]\s*/i, '');
 function fillSections(list) {
+  list = list.map(s => ({...s, text: cleanName(s.text)}));
   SECT = list;
   const old1 = $('section').value, old2 = $('cSection').value, has = (l, v) => l.some(s => s.value === v);
   const cl = list.filter(s => s.create);
@@ -210,9 +211,9 @@ function fillSections(list) {
   updateCreateLink();
 }
 (function loadSections() {
-  try { const c = JSON.parse(localStorage.getItem('sections3') || 'null'); if (Array.isArray(c) && c.length) fillSections(c); } catch (e) {}
+  try { const c = JSON.parse(localStorage.getItem('sections4') || 'null'); if (Array.isArray(c) && c.length) fillSections(c); } catch (e) {}
   api('getSections', [])
-    .then(list => { fillSections(list); try { localStorage.setItem('sections3', JSON.stringify(list)); } catch (e) {} })
+    .then(list => { fillSections(list); try { localStorage.setItem('sections4', JSON.stringify(list)); } catch (e) {} })
     .catch(() => { if (!$('section').options.length || $('section').options[0].text.startsWith('Loading')) $('section').innerHTML = '<option value="">Could not load sections – reload the page</option>'; });
 })();
 
