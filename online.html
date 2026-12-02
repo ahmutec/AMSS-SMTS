@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online Exam Portal</title>
+<link rel="icon" type="image/webp" href="aw.webp">
+<style>
+:root{
+  --navy:#0f2a4a; --navy2:#17406e; --green:#1f7a4d; --green2:#2c9a63; --gold:#e0a526;
+  --ink:#12263f; --muted:#5b6b7e; --line:#d5dfe9; --paper:#f4f8fb; --bad:#c0392b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:"Segoe UI",Nyala,Roboto,Arial,sans-serif; color:var(--ink);
+  min-height:100vh; display:flex; justify-content:center; align-items:flex-start;
+  padding:24px 14px 40px;
+  /* instant background: pure CSS gradient, so the page never waits for the network */
+  background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 55%,var(--green) 130%) fixed;
+}
+/* the photo loads in the background and fades in only when it is ready */
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; opacity:0; transition:opacity .8s;
+  background:linear-gradient(rgba(15,42,74,.78),rgba(15,42,74,.78)),var(--bg-img) center/cover no-repeat;
+}
+body.bg-ready::before{opacity:1}
+
+.wrap{width:100%; max-width:760px}
+.head{display:flex; align-items:center; gap:16px; color:#fff; margin:6px 4px 20px}
+.logo{flex:none; width:84px; height:84px; border-radius:50%; background:#fff; padding:4px; border:3px solid var(--gold); display:grid; place-items:center; overflow:hidden}
+.logo img{width:100%; height:100%; object-fit:contain; border-radius:50%}
+.logo svg{width:60%; height:60%}
+.head h1{margin:0; font-size:clamp(20px,4.6vw,30px); line-height:1.15; font-weight:800; letter-spacing:.2px}
+.head p{margin:4px 0 0; font-size:clamp(14px,3.4vw,17px); color:#cfe3f5; font-weight:600}
+
+.card{background:#fff; border-radius:18px; padding:26px 22px; box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.card h2{margin:0 0 4px; font-size:21px; color:var(--navy)}
+.sub{margin:0 0 18px; color:var(--muted); font-size:14px}
+
+label{display:block; font-size:13px; font-weight:600; color:var(--muted); margin:12px 0 5px}
+input,select{
+  width:100%; padding:12px 14px; font-size:16px; color:var(--ink); background:var(--paper);
+  border:1.5px solid var(--line); border-radius:12px; outline:none; font-family:inherit;
+}
+input:focus,select:focus{border-color:var(--green2); box-shadow:0 0 0 3px rgba(44,154,99,.2); background:#fff}
+.pw{position:relative} .pw input{padding-right:48px}
+.eye{position:absolute; right:6px; top:50%; transform:translateY(-50%); width:38px; height:38px; border:0; background:transparent; cursor:pointer; font-size:18px; border-radius:50%}
+.eye:hover{background:#e6eef5}
+
+.btn{
+  width:100%; margin-top:20px; padding:13px; border:0; border-radius:12px; cursor:pointer;
+  font-size:17px; font-weight:700; color:#fff; font-family:inherit;
+  background:linear-gradient(135deg,var(--green),var(--green2)); transition:transform .15s, box-shadow .15s;
+  box-shadow:0 6px 16px rgba(31,122,77,.35);
+}
+.btn:hover{transform:translateY(-1px)} .btn:active{transform:none}
+.btn:disabled{opacity:.65; cursor:wait}
+.btn.ghost{background:#fff; color:var(--navy); border:1.5px solid var(--line); box-shadow:none; margin-top:12px}
+.link{display:block; margin:16px auto 0; background:none; border:0; color:var(--navy2); font-size:14px; font-weight:600; cursor:pointer; text-decoration:underline; font-family:inherit}
+
+.msg{display:none; margin-top:14px; padding:10px 12px; border-radius:10px; font-size:14px}
+.msg.err{display:block; background:#fdeceb; color:var(--bad); border:1px solid #f3c4c0}
+.msg.info{display:block; background:#eaf4fb; color:var(--navy2); border:1px solid #c6dff0}
+.hint{font-size:12px; color:var(--muted); margin-top:5px}
+
+.spin{display:inline-block; width:16px; height:16px; border:3px solid rgba(255,255,255,.5); border-top-color:#fff; border-radius:50%; animation:sp .8s linear infinite; vertical-align:-3px; margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.hide{display:none!important}
+
+/* student result */
+.who{display:flex; align-items:center; gap:14px; padding:14px; border-radius:14px; background:var(--paper); border:1px solid var(--line)}
+.av{flex:none; width:54px; height:54px; border-radius:50%; background:var(--navy); color:#fff; display:grid; place-items:center; font-weight:800; font-size:20px}
+.who b{display:block; font-size:18px} .who span{display:block; font-size:13px; color:var(--muted); word-break:break-all}
+.exams-title{margin:22px 0 4px; font-size:18px; color:var(--navy)}
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:12px}
+.exam{border:1.5px solid var(--line); border-top:5px solid var(--gold); border-radius:14px; padding:16px 14px; text-align:center; background:#fff}
+.exam h4{margin:0 0 14px; font-size:18px; color:var(--navy)}
+.exam a{display:inline-block; padding:9px 20px; border-radius:22px; background:var(--green); color:#fff; font-weight:700; text-decoration:none}
+.exam a:hover{background:var(--green2)}
+.empty{padding:22px; text-align:center; color:var(--muted); background:var(--paper); border-radius:12px; border:1px dashed var(--line)}
+
+footer{margin-top:18px; text-align:center; color:#b9cde0; font-size:12px}
+@media (max-width:480px){ .logo{width:64px;height:64px} .card{padding:22px 16px} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div class="logo">
+      <img id="logoImg" src="aw.webp" alt="Awolia No.1 Secondary School logo"
+           onerror="this.classList.add('hide');document.getElementById('logoFallback').classList.remove('hide')">
+      <!-- shown only if aw.webp is missing -->
+      <svg id="logoFallback" class="hide" viewBox="0 0 64 64" fill="none" stroke="#0f2a4a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M32 12 4 26l28 14 28-14z"/><path d="M16 33v12c0 4 7 8 16 8s16-4 16-8V33"/><path d="M60 26v16"/>
+      </svg>
+    </div>
+    <div>
+      <h1 id="schoolName">Awolia No.1 Secondary School</h1>
+      <p>Online Exam Portal</p>
+    </div>
+  </header>
+
+  <!-- LOGIN -->
+  <main class="card" id="loginCard">
+    <h2>Student login</h2>
+    <p class="sub">Choose your section, then enter your code and password.</p>
+    <label for="section">Section</label>
+    <select id="section"><option>Loading sections…</option></select>
+    <label for="code">Student code</label>
+    <input id="code" autocomplete="username" placeholder="Student code">
+    <label for="pass">Password</label>
+    <div class="pw">
+      <input id="pass" type="password" autocomplete="current-password" placeholder="Password">
+      <button type="button" class="eye" data-t="pass" aria-label="Show or hide password">👁️</button>
+    </div>
+    <button class="btn" id="loginBtn">Login</button>
+    <div class="msg" id="loginMsg"></div>
+    <button class="link" id="toCreate">Create or reset my password</button>
+  </main>
+
+  <!-- CREATE PASSWORD -->
+  <section class="card hide" id="createCard">
+    <h2>Create or reset password</h2>
+    <p class="sub">Use the email address registered with your school.</p>
+    <label for="cSection">Section</label>
+    <select id="cSection"></select>
+    <label for="cCode">Student code</label>
+    <input id="cCode" placeholder="Student code">
+    <label for="cEmail">Email</label>
+    <input id="cEmail" type="email" placeholder="name@example.com">
+    <label for="cPass">New password</label>
+    <div class="pw"><input id="cPass" type="password" placeholder="New password"><button type="button" class="eye" data-t="cPass" aria-label="Show or hide password">👁️</button></div>
+    <div class="hint">At least 2 characters.</div>
+    <label for="cPass2">Confirm password</label>
+    <div class="pw"><input id="cPass2" type="password" placeholder="Confirm password"><button type="button" class="eye" data-t="cPass2" aria-label="Show or hide password">👁️</button></div>
+    <button class="btn" id="createBtn">Save password</button>
+    <div class="msg" id="createMsg"></div>
+    <button class="btn ghost" id="toLogin1">Back to login</button>
+  </section>
+
+  <!-- RESULT -->
+  <section class="card hide" id="resultCard"></section>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+// ▼▼ Paste your Apps Script Web App (/exec) URL here ▼▼
+const API_URL = 'PASTE_YOUR_WEB_APP_EXEC_URL_HERE';
+// School name shown in the header (change it for another school)
+const SCHOOL_NAME = 'Awolia No.1 Secondary School';
+// Background photo (loads after the page is already usable)
+const BG_URL = 'https://raw.githubusercontent.com/ahmutec/AMSS-TSMTS/main/img1.png';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---- school name ---- */
+$('schoolName').textContent = SCHOOL_NAME;
+$('foot').textContent = '© ' + SCHOOL_NAME;
+$('logoImg').alt = SCHOOL_NAME + ' logo';
+document.title = 'Online Exam Portal - ' + SCHOOL_NAME;
+
+/* ---- background: never blocks the page ---- */
+window.addEventListener('load', () => {
+  const im = new Image();
+  im.onload = () => { document.body.style.setProperty('--bg-img', `url("${BG_URL}")`); document.body.classList.add('bg-ready'); };
+  im.src = BG_URL;
+});
+
+/* ---- API call with timeout, one automatic retry, and a "server waking up" note ---- */
+async function api(fn, args, slowNote) {
+  if (API_URL.startsWith('PASTE')) throw new Error('API_URL is not set in index.html');
+  let lastErr;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const ctl = new AbortController();
+    const kill = setTimeout(() => ctl.abort(), 30000);
+    const slow = setTimeout(() => slowNote && slowNote('The server is waking up, please wait…'), 4000);
+    try {
+      const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }), signal: ctl.signal });
+      const r = await res.json();
+      if (!r.ok) { const e = new Error(r.error || 'Error'); e.server = true; throw e; }   // real answer: do not retry
+      return r.data;
+    } catch (e) {
+      if (e.server) throw e;
+      lastErr = e;
+    } finally { clearTimeout(kill); clearTimeout(slow); }
+  }
+  throw new Error('Cannot reach the server. Check your internet connection and try again.');
+}
+
+const show = id => { ['loginCard','createCard','resultCard'].forEach(x => $(x).classList.toggle('hide', x !== id)); window.scrollTo({top:0}); };
+const msg = (id, text, kind) => { const e = $(id); e.textContent = text || ''; e.className = 'msg' + (text ? ' ' + (kind || 'err') : ''); };
+function busy(btn, on, label) { btn.disabled = on; btn.innerHTML = on ? '<span class="spin"></span>Please wait…' : label; }
+
+/* ---- sections: show the saved list instantly, refresh in the background ---- */
+function fillSections(list) {   // list = [{value, text}] e.g. {value:'1|G3', text:'Grade 11 - G3'}
+  const old1 = $('section').value, old2 = $('cSection').value, has = v => list.some(s => s.value === v);
+  [$('section'), $('cSection')].forEach(d => { d.innerHTML = ''; list.forEach(s => d.add(new Option(s.text, s.value))); });
+  if (has(old1)) $('section').value = old1;
+  if (has(old2)) $('cSection').value = old2;
+}
+(function loadSections() {
+  try { const c = JSON.parse(localStorage.getItem('sections2') || 'null'); if (Array.isArray(c) && c.length) fillSections(c); } catch (e) {}
+  api('getSections', [])
+    .then(list => { fillSections(list); try { localStorage.setItem('sections2', JSON.stringify(list)); } catch (e) {} })
+    .catch(() => { if (!$('section').options.length || $('section').options[0].text.startsWith('Loading')) $('section').innerHTML = '<option value="">Could not load sections – reload the page</option>'; });
+})();
+
+/* ---- login ---- */
+async function login() {
+  const code = $('code').value.trim(), pass = $('pass').value, sec = $('section').value;
+  if (!sec || !code || !pass) return msg('loginMsg', 'Choose your section and enter your code and password.');
+  msg('loginMsg', '');
+  busy($('loginBtn'), true);
+  try {
+    const r = await api('getStudentData', [code, pass, sec], t => msg('loginMsg', t, 'info'));
+    msg('loginMsg', '');
+    showResult(r);
+  } catch (e) { msg('loginMsg', e.message); }
+  finally { busy($('loginBtn'), false, 'Login'); }
+}
+
+function showResult(r) {
+  const init = String(r.studentName || '?').trim().charAt(0).toUpperCase();
+  const safeLink = u => /^https?:\/\//i.test(String(u).trim()) ? String(u).trim() : '#';
+  const exams = (r.exams || []).map(x => `<div class="exam"><h4>${esc(x.subject)}</h4><a href="${esc(safeLink(x.link))}" target="_blank" rel="noopener">Start exam</a></div>`).join('');
+  $('resultCard').innerHTML = `
+    <div class="who"><div class="av">${esc(init)}</div>
+      <div><b>${esc(r.studentName)}</b><span>Code: ${esc(r.rollNumber)}</span><span>${esc(r.email)}</span></div></div>
+    <h3 class="exams-title">Your exams</h3>
+    ${exams ? `<div class="grid">${exams}</div>` : '<div class="empty">No exam is available for you right now.</div>'}
+    <button class="btn ghost" id="logoutBtn">Log out</button>`;
+  $('logoutBtn').onclick = () => { $('pass').value = ''; $('resultCard').innerHTML = ''; show('loginCard'); };
+  show('resultCard');
+}
+
+/* ---- create / reset password ---- */
+async function createPw() {
+  const v = id => $(id).value;
+  const code = v('cCode').trim(), email = v('cEmail').trim(), p = v('cPass'), p2 = v('cPass2'), sec = v('cSection');
+  if (!code || !email || !p || !p2 || !sec) return msg('createMsg', 'Please fill in all fields.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return msg('createMsg', 'Enter a valid email address.');
+  if (p !== p2) return msg('createMsg', 'The passwords do not match.');
+  if (p.length < 2) return msg('createMsg', 'The password must be at least 2 characters.');
+  msg('createMsg', '');
+  busy($('createBtn'), true);
+  try {
+    await api('createPassword', [code, p, email, sec], t => msg('createMsg', t, 'info'));
+    $('code').value = code; $('pass').value = '';
+    show('loginCard');
+    msg('loginMsg', 'Password saved. You can log in now.', 'info');
+  } catch (e) { msg('createMsg', e.message); }
+  finally { busy($('createBtn'), false, 'Save password'); }
+}
+
+/* ---- wiring ---- */
+$('loginBtn').onclick = login;
+$('createBtn').onclick = createPw;
+$('toCreate').onclick = () => { msg('createMsg',''); show('createCard'); };
+$('toLogin1').onclick = () => show('loginCard');
+['code','pass'].forEach(id => $(id).addEventListener('keydown', e => e.key === 'Enter' && login()));
+document.querySelectorAll('.eye').forEach(b => b.onclick = () => { const i = $(b.dataset.t); i.type = i.type === 'password' ? 'text' : 'password'; });
+</script>
+</body>
+</html>
